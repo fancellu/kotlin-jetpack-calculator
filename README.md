@@ -1,6 +1,6 @@
 # Calculator
 
-A clean, no-nonsense Android calculator written in Kotlin, with light and dark themes, a running history of your calculation, and a landscape layout.
+A clean, no-nonsense calculator written in Kotlin, with light and dark themes, a running history of your calculation, and a landscape layout. It runs on **Android** and in the **browser** via Kotlin/Wasm, with both sharing the same tested calculator logic.
 
 ![Calculator screenshot](img.png)
 
@@ -23,20 +23,27 @@ A clean, no-nonsense Android calculator written in Kotlin, with light and dark t
 | Area | Choice |
 | --- | --- |
 | Language | Kotlin |
-| UI | Android Views with ViewBinding, Material 3 |
+| Android UI | Views with ViewBinding, Material 3 |
+| Web UI | HTML/CSS + Kotlin/Wasm (`kotlinx-browser`) |
+| Shared logic | Kotlin Multiplatform (`android` + `wasmJs` targets) |
 | Min / target SDK | 25 (Android 7.1) / 36 |
-| Build | Gradle 9.9, Android Gradle Plugin 9.5 |
-| Tests | JUnit 4 |
+| Build | Gradle 9.9, Android Gradle Plugin 9.5, Kotlin 2.5 |
+| Tests | `kotlin.test`, run on the JVM and on Wasm (Node.js) |
 
-All the calculator logic lives in [`CalculatorEngine`](app/src/main/java/com/felstar/calculator/CalculatorEngine.kt), a plain Kotlin class with no Android dependencies, so it can be unit tested without an emulator. The activities only forward button presses to the engine and display its output.
+All the calculator logic lives in [`CalculatorEngine`](shared/src/commonMain/kotlin/com/felstar/calculator/CalculatorEngine.kt), a plain Kotlin class with no platform dependencies, in a Kotlin Multiplatform module. The Android activities and the web page only forward key presses to the engine and display its output.
 
 ```text
-app/src/main/java/com/felstar/calculator/
-├── CalculatorEngine.kt     # calculator state machine (pure Kotlin)
-├── MainActivity.kt         # keypad UI, saves/restores state
-├── ChangeThemeActivity.kt  # dark mode setting
-├── ThemePrefs.kt           # theme persistence + edge-to-edge insets
-└── CalculatorApp.kt        # applies the saved theme at startup
+shared/   CalculatorEngine + tests (common Kotlin, compiled for Android and Wasm)
+app/      Android app
+  └── src/main/java/com/felstar/calculator/
+      ├── MainActivity.kt         # keypad UI, saves/restores state
+      ├── ChangeThemeActivity.kt  # dark mode setting
+      ├── ThemePrefs.kt           # theme persistence + edge-to-edge insets
+      └── CalculatorApp.kt        # applies the saved theme at startup
+web/      Browser app (Kotlin/Wasm)
+  └── src/wasmJsMain/
+      ├── kotlin/.../web/Main.kt  # wires buttons and keyboard to the engine
+      └── resources/              # index.html, styles.css
 ```
 
 ## Building and running
@@ -48,7 +55,7 @@ From the command line:
 ```bash
 ./gradlew assembleDebug          # build the debug APK
 ./gradlew installDebug           # install it on a connected device or emulator
-./gradlew testDebugUnitTest      # run the unit tests
+./gradlew :shared:allTests       # run the engine tests on the JVM and on Wasm
 ```
 
 ### Running on an emulator
@@ -65,8 +72,23 @@ $ANDROID_HOME/emulator/emulator -avd Pixel_8 &
 
 Then tap the Calculator icon on the emulator.
 
+### Running in the browser
+
+```bash
+./gradlew :web:wasmJsBrowserDevelopmentRun --continuous   # dev server with live reload
+./gradlew :web:wasmJsBrowserDistribution                  # production build
+```
+
+The production build in `web/build/dist/wasmJs/productionExecutable/` is a static site of about 220 KB. Host it anywhere that serves `.wasm` files. Opening `index.html` straight from disk won't work, because browsers only load WebAssembly over HTTP. To try it locally:
+
+```bash
+cd web/build/dist/wasmJs/productionExecutable && python -m http.server 8080
+```
+
+The web version supports keyboard input (digits, `+ - * /`, `x`, `Enter`, `Backspace`, `Esc`). It remembers your calculation across page reloads and follows your system theme until you pick one with the toggle.
+
 > **Note:** GraalVM JDKs won't work: their `jlink` can't produce the JDK image the Android build needs. Use Android Studio's bundled JDK or any regular OpenJDK build.
 
 ## Tests
 
-[`CalculatorEngineTest`](app/src/test/java/com/felstar/calculator/CalculatorEngineTest.kt) covers chaining, continuing after `=`, operator swapping, decimal entry, delete, divide by zero, overflow, number formatting (including on devices set to comma-decimal languages such as German), and saving/restoring state.
+[`CalculatorEngineTest`](shared/src/commonTest/kotlin/com/felstar/calculator/CalculatorEngineTest.kt) covers chaining, continuing after `=`, operator swapping, decimal entry, delete, divide by zero, overflow, number formatting, and saving/restoring state. The same tests run on both the JVM (Android) and Wasm, so the phone and the browser are guaranteed to calculate and format identically. The formatter is pure Kotlin with no locale input, so the decimal point is always `.` whatever language the device is set to.

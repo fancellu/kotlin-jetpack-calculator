@@ -1,12 +1,13 @@
 package com.felstar.calculator
 
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.round
 
 /**
- * Pure calculator state machine, independent of Android so it can be unit tested.
+ * Pure calculator state machine with no platform dependencies, shared by Android and the web (Wasm).
  *
  * Invariant: when [entering] is false and there is no error, [display] is the formatted
  * [accumulator], so displayed results are never parsed back (full precision is kept).
@@ -132,15 +133,42 @@ class CalculatorEngine {
         const val MAX_DIGITS = 15
         val OPERATORS = setOf("+", "-", "*", "/", "=")
 
-        private val SYMBOLS = DecimalFormatSymbols(Locale.US)
+        private const val DECIMALS = 6
+        private const val SCALE = 1_000_000.0 // 10^DECIMALS
 
         fun parse(s: String): Double = s.toDoubleOrNull() ?: 0.0
 
+        /**
+         * Up to 6 decimal places with trailing zeros removed, always "." as the separator
+         * (no locale). Very large or tiny values use scientific notation, e.g. 1.5E20.
+         */
         fun format(d: Double): String {
             val a = abs(d)
-            val pattern = if (a != 0.0 && (a >= 1e15 || a < 1e-6)) "0.######E0" else "0.######"
-            val s = DecimalFormat(pattern, SYMBOLS).format(d)
-            return if (s == "-0") "0" else s
+            if (a == 0.0) return "0"
+            val text = if (a >= 1e15 || a < 1e-6) scientific(a) else fixed(a)
+            return if (d < 0 && text != "0") "-$text" else text
+        }
+
+        private fun fixed(a: Double): String {
+            var whole = a.toLong()
+            var frac = round((a - whole) * SCALE).toLong()
+            if (frac >= SCALE.toLong()) {
+                whole += 1
+                frac = 0
+            }
+            if (frac == 0L) return whole.toString()
+            val digits = frac.toString().padStart(DECIMALS, '0').trimEnd('0')
+            return "$whole.$digits"
+        }
+
+        private fun scientific(a: Double): String {
+            var exp = floor(log10(a)).toInt()
+            var mantissa = a / 10.0.pow(exp)
+            if (round(mantissa * SCALE) / SCALE >= 10.0) {
+                mantissa /= 10.0
+                exp += 1
+            }
+            return fixed(mantissa) + "E" + exp
         }
     }
 }

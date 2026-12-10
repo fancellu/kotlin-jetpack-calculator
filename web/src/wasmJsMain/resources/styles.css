@@ -1,0 +1,118 @@
+/* Same palette as the Android app (res/values/colors.xml and res/values-night/colors.xml). */
+:root {
+  --bar: #3700b3;
+  --accent: #ff5722;
+  --bg: #ffffff;
+  --text: #000000;
+  --pressed: rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --text: #ffffff;
+    --pressed: rgba(255, 255, 255, 0.12);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --text: #ffffff;
+  --pressed: rgba(255, 255, 255, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body { display: flex; justify-content: center; }
+
+.calc {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  max-height: 820px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 16px;
+  min-height: 56px;
+  background: var(--bar);
+  color: #ffffff;
+}
+
+.bar h1 { margin: 0; font-size: 1.25rem; font-weight: 500; }
+
+.theme {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.theme::before { content: "☾"; }
+:root[data-theme="dark"] .theme::before { content: "☀"; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme::before { content: "☀"; }
+}
+
+.history, .result {
+  display: block;
+  padding: 0 16px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl; /* keep the latest input visible when it overflows */
+  unicode-bidi: plaintext;
+}
+
+.history {
+  margin-top: auto;
+  min-height: 2.5rem;
+  font-size: 1.5rem;
+  opacity: 0.7;
+}
+
+.result {
+  min-height: 5rem;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  line-height: 5rem;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(64px, 1fr);
+  flex: 0 1 60%;
+}
+
+.keys button {
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.9rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.keys button:active { background: var(--pressed); }
+.keys button:focus-visible, .theme:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+.keys .op { color: var(--accent); }
+.keys .equals { grid-row: span 2; background: var(--accent); color: #ffffff; }
+.keys .equals:active { filter: brightness(0.9); }
+.keys .zero { grid-column: span 2; }

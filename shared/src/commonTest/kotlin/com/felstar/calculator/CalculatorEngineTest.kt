@@ -1,27 +1,18 @@
 package com.felstar.calculator
 
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import java.util.Locale
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class CalculatorEngineTest {
 
     private lateinit var engine: CalculatorEngine
-    private lateinit var savedLocale: Locale
 
-    @Before
+    @BeforeTest
     fun setUp() {
-        savedLocale = Locale.getDefault()
         engine = CalculatorEngine()
-    }
-
-    @After
-    fun tearDown() {
-        Locale.setDefault(savedLocale)
     }
 
     /** Feeds keys: digits, '.', operators, 'D' = DEL, 'C' = AC. */
@@ -137,8 +128,24 @@ class CalculatorEngineTest {
         assertEquals("0", CalculatorEngine.format(-0.0))
     }
 
-    @Test fun formattingIgnoresCommaDecimalLocale() {
-        Locale.setDefault(Locale.GERMANY)
+    @Test fun formatting() {
+        val f = CalculatorEngine::format
+        assertEquals("0", f(0.0))
+        assertEquals("42", f(42.0))
+        assertEquals("-42", f(-42.0))
+        assertEquals("3.5", f(3.5))
+        assertEquals("0.333333", f(1.0 / 3))
+        assertEquals("0.666667", f(2.0 / 3))
+        assertEquals("1", f(0.9999999))
+        assertEquals("0.3", f(0.1 + 0.2))
+        assertEquals("0", f(-0.0000001 + 0.0000001))
+        assertEquals("999999999999999", f(999_999_999_999_999.0))
+        assertEquals("1E15", f(1e15))
+        assertEquals("-2.5E-7", f(-2.5e-7))
+        assertEquals("1E-7", f(9.9999999e-8))
+    }
+
+    @Test fun decimalPointIsAlwaysDot() {
         press("2.5+1=")
         assertEquals("3.5", engine.display)
         press("*2=")

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="calculator.js" defer></script>
+</head>
+<body>
+  <main class="calc" aria-label="Calculator">
+    <header class="bar">
+      <h1>Calculator</h1>
+      <button type="button" id="theme" class="theme" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+    </header>
+
+    <output id="history" class="history" aria-label="History"></output>
+    <output id="result" class="result" aria-live="polite" aria-label="Result">0</output>
+
+    <div class="keys">
+      <button type="button" data-key="C" class="op">AC</button>
+      <button type="button" data-key="D" class="op" aria-label="Delete last digit">DEL</button>
+      <button type="button" data-key="/" class="op" aria-label="Divide">÷</button>
+      <button type="button" data-key="*" class="op" aria-label="Multiply">×</button>
+
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="-" class="op" aria-label="Minus">−</button>
+
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="+" class="op" aria-label="Plus">+</button>
+
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="=" class="equals" aria-label="Equals">=</button>
+
+      <button type="button" data-key="." aria-label="Decimal point">.</button>
+      <button type="button" data-key="0" class="zero">0</button>
+    </div>
+  </main>
+  <noscript>This calculator needs JavaScript and WebAssembly.</noscript>
+</body>
+</html>
