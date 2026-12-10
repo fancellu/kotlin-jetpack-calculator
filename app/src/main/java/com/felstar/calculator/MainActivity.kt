@@ -1,244 +1,100 @@
 package com.felstar.calculator
 
 import android.content.Intent
-import android.content.SharedPreferences
+import android.graphics.Color
 import android.os.Bundle
-import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.edit
 import com.felstar.calculator.databinding.ActivityMainBinding
-import java.text.DecimalFormat
 
 class MainActivity : AppCompatActivity() {
 
-    lateinit var mainBinding: ActivityMainBinding
-
-    var firstNumber: Double = 0.0
-
-    var lastOperator: String? = null
-
-    var numbersPending: Boolean = false
-
-    val myFormatter = DecimalFormat("######.######")
-
-    fun handleOperator(operatorClicked: String) {
-
-        val history = mainBinding.textViewHistory.text.toString()
-        val currentResult = mainBinding.textViewResult.text.toString()
-        mainBinding.textViewHistory.text = history.plus(currentResult).plus(operatorClicked)
-
-        if (numbersPending) {
-            when (lastOperator) {
-
-                "*" -> multiply()
-                "/" -> divide()
-                "-" -> minus()
-                "+" -> plus()
-                else -> {
-                    firstNumber = getResult()
-                }
-
-            }
-        }
-
-        lastOperator = operatorClicked
-        numbersPending = false
-    }
-
-    lateinit var sharedPreferences: SharedPreferences
+    private lateinit var binding: ActivityMainBinding
+    private val engine = CalculatorEngine()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
 
-        mainBinding = ActivityMainBinding.inflate(layoutInflater)
-        val view = mainBinding.root
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(binding.root, binding.appBarLayout)
 
-        setContentView(view)
+        with(binding) {
+            listOf(btnZero, btnOne, btnTwo, btnThree, btnFour, btnFive, btnSix, btnSeven, btnEight, btnNine)
+                .forEachIndexed { digit, button ->
+                    button.setOnClickListener { update { engine.digit('0' + digit) } }
+                }
+            btnDot.setOnClickListener { update { engine.dot() } }
+            btnAC.setOnClickListener { update { engine.clear() } }
+            btnDEL.setOnClickListener { update { engine.del() } }
+            btnPlus.setOnClickListener { update { engine.operator("+") } }
+            btnMinus.setOnClickListener { update { engine.operator("-") } }
+            btnMulti.setOnClickListener { update { engine.operator("*") } }
+            btnDivide.setOnClickListener { update { engine.operator("/") } }
+            btnEqual.setOnClickListener { update { engine.operator("=") } }
 
-        mainBinding.textViewResult.text = "0"
-
-        mainBinding.btnZero.setOnClickListener {
-            onNumberClicked("0")
-        }
-        mainBinding.btnOne.setOnClickListener {
-            onNumberClicked("1")
-        }
-        mainBinding.btnTwo.setOnClickListener {
-            onNumberClicked("2")
-        }
-        mainBinding.btnThree.setOnClickListener {
-            onNumberClicked("3")
-        }
-        mainBinding.btnFour.setOnClickListener {
-            onNumberClicked("4")
-        }
-        mainBinding.btnFive.setOnClickListener {
-            onNumberClicked("5")
-        }
-        mainBinding.btnSix.setOnClickListener {
-            onNumberClicked("6")
-        }
-        mainBinding.btnSeven.setOnClickListener {
-            onNumberClicked("7")
-        }
-        mainBinding.btnEight.setOnClickListener {
-            onNumberClicked("8")
-        }
-        mainBinding.btnNine.setOnClickListener {
-            onNumberClicked("9")
-        }
-
-        mainBinding.btnAC.setOnClickListener {
-            ac()
-        }
-
-        mainBinding.btnDEL.setOnClickListener {
-            del()
-        }
-
-        mainBinding.btnDivide.setOnClickListener {
-            handleOperator("/")
-        }
-
-        mainBinding.btnMulti.setOnClickListener {
-            handleOperator("*")
-        }
-
-        mainBinding.btnMinus.setOnClickListener {
-            handleOperator("-")
-        }
-
-        mainBinding.btnPlus.setOnClickListener {
-            handleOperator("+")
-        }
-
-        mainBinding.btnEqual.setOnClickListener {
-            handleOperator("=")
-        }
-
-        mainBinding.btnDot.setOnClickListener {
-            onDotClicked()
-        }
-
-        mainBinding.toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.settings_item -> {
-                    val intent = Intent(this, ChangeThemeActivity::class.java)
-                    startActivity(intent)
+            toolbar.setOnMenuItemClickListener { item ->
+                if (item.itemId == R.id.settings_item) {
+                    startActivity(Intent(this@MainActivity, ChangeThemeActivity::class.java))
+                    true
+                } else {
+                    false
                 }
             }
-            false
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-
-        sharedPreferences = this.getSharedPreferences("Dark Theme", MODE_PRIVATE)
-        val isDarkMode = sharedPreferences.getBoolean("switch", false)
-        if (isDarkMode) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-        } else {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-        }
-
     }
 
     override fun onStart() {
         super.onStart()
-
-        sharedPreferences = this.getSharedPreferences("calculations", MODE_PRIVATE)
-
-        mainBinding.textViewResult.text = sharedPreferences.getString("result", "0")
-        mainBinding.textViewHistory.text = sharedPreferences.getString("history", "")
-
-        firstNumber = sharedPreferences.getString("first", "0.0")!!.toDouble()
-        lastOperator = sharedPreferences.getString("lastOperator", null)
-        numbersPending = sharedPreferences.getBoolean("numbersPending", false)
+        val prefs = getSharedPreferences(PREFS_CALC, MODE_PRIVATE)
+        engine.restore(
+            CalculatorEngine.State(
+                accumulator = prefs.getString(KEY_ACCUMULATOR, null)?.toDoubleOrNull() ?: 0.0,
+                display = prefs.getString(KEY_DISPLAY, null) ?: "0",
+                history = prefs.getString(KEY_HISTORY, null) ?: "",
+                pendingOp = prefs.getString(KEY_PENDING_OP, null),
+                entering = prefs.getBoolean(KEY_ENTERING, false),
+                error = prefs.getBoolean(KEY_ERROR, false),
+            )
+        )
+        render()
     }
 
     override fun onPause() {
         super.onPause()
-
-        sharedPreferences = this.getSharedPreferences("calculations", MODE_PRIVATE)
-        val editor = sharedPreferences.edit()
-
-        val resultToSave = mainBinding.textViewResult.text.toString()
-        val historyToSave = mainBinding.textViewHistory.text.toString()
-
-        val firstNumberToSave = firstNumber.toString()
-
-        editor.apply {
-            putString("result", resultToSave)
-            putString("history", historyToSave)
-            putString("first", firstNumberToSave)
-            putString("lastOperator", lastOperator)
-            putBoolean("numbersPending", numbersPending)
-            apply()
+        val s = engine.toState()
+        getSharedPreferences(PREFS_CALC, MODE_PRIVATE).edit {
+            putString(KEY_ACCUMULATOR, s.accumulator.toString())
+            putString(KEY_DISPLAY, s.display)
+            putString(KEY_HISTORY, s.history)
+            putString(KEY_PENDING_OP, s.pendingOp)
+            putBoolean(KEY_ENTERING, s.entering)
+            putBoolean(KEY_ERROR, s.error)
         }
-
     }
 
-    fun onDotClicked() {
-        val resultString = mainBinding.textViewResult.text.toString()
-        if (resultString.contains(".")) return
-        onNumberClicked(".")
+    private inline fun update(action: () -> Unit) {
+        action()
+        render()
     }
 
-    fun onNumberClicked(numberClicked: String) {
-        var resultString = mainBinding.textViewResult.text.toString()
-        resultString = if (resultString.isBlank() || resultString == "0" || !numbersPending) {
-            numberClicked
-        } else {
-            resultString + numberClicked
-        }
-        mainBinding.textViewResult.text = resultString
-        numbersPending = true
+    private fun render() {
+        binding.textViewResult.text =
+            if (engine.isError) getString(R.string.error) else engine.display
+        binding.textViewHistory.text = engine.history
     }
 
-
-    fun getResult(): Double {
-        val str = mainBinding.textViewResult.text.toString()
-        return if (str.isBlank()) 0.0 else str.toDouble()
-    }
-
-    fun plus() {
-        firstNumber += getResult()
-        mainBinding.textViewResult.text = myFormatter.format(firstNumber)
-    }
-
-    fun minus() {
-        firstNumber -= getResult()
-        mainBinding.textViewResult.text = myFormatter.format(firstNumber)
-    }
-
-    fun multiply() {
-        firstNumber *= getResult()
-        mainBinding.textViewResult.text = myFormatter.format(firstNumber)
-    }
-
-    fun divide() {
-        if (getResult() == 0.0) {
-            Toast.makeText(this, "Cannot divide by zero", Toast.LENGTH_LONG).show()
-            return
-        }
-        firstNumber /= getResult()
-        mainBinding.textViewResult.text = myFormatter.format(firstNumber)
-    }
-
-    fun ac() {
-        lastOperator = null
-        mainBinding.textViewHistory.text = ""
-        mainBinding.textViewResult.text = "0"
-        firstNumber = 0.0
-    }
-
-    fun del() {
-        var numberString = mainBinding.textViewResult.text.toString()
-
-        numberString = numberString.dropLast(1)
-
-        mainBinding.textViewResult.text = numberString
-        numbersPending = true
+    private companion object {
+        // New file name: the old "calculations" prefs used an incompatible layout.
+        const val PREFS_CALC = "calculator_state"
+        const val KEY_ACCUMULATOR = "accumulator"
+        const val KEY_DISPLAY = "display"
+        const val KEY_HISTORY = "history"
+        const val KEY_PENDING_OP = "pendingOp"
+        const val KEY_ENTERING = "entering"
+        const val KEY_ERROR = "error"
     }
 }

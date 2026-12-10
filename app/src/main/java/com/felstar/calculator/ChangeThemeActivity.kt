@@ -1,53 +1,32 @@
 package com.felstar.calculator
 
-import android.content.SharedPreferences
-import androidx.appcompat.app.AppCompatActivity
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import com.felstar.calculator.databinding.ActivityChangeThemeBinding
 
 class ChangeThemeActivity : AppCompatActivity() {
 
-    lateinit var switchBinding : ActivityChangeThemeBinding
-    lateinit var sharedPreferences: SharedPreferences
+    private lateinit var binding: ActivityChangeThemeBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        switchBinding = ActivityChangeThemeBinding.inflate(layoutInflater)
-        val view = switchBinding.root
-        setContentView(view)
+        binding = ActivityChangeThemeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets(binding.root, binding.appBarLayout2)
 
-        // when we click back
-        switchBinding.toolbar2.setNavigationOnClickListener {
-            println("Finish")
-            finish()
+        binding.toolbar2.setNavigationOnClickListener { finish() }
+
+        // Set the initial state before attaching the listener so it doesn't fire on setup.
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        binding.mySwitch.isChecked = ThemePrefs.savedDarkMode(this) ?: systemDark
+        binding.mySwitch.setOnCheckedChangeListener { _, isChecked ->
+            ThemePrefs.setDarkMode(this, isChecked)
         }
-
-        switchBinding.mySwitch.setOnCheckedChangeListener { _, isChecked ->
-
-            sharedPreferences = this.getSharedPreferences("Dark Theme", MODE_PRIVATE)
-            val editor = sharedPreferences.edit()
-
-            if (isChecked){
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-                editor.putBoolean("switch",true)
-            }else{
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-                editor.putBoolean("switch",false)
-            }
-
-            editor.apply()
-
-        }
-
-    }
-
-    override fun onResume() {
-        super.onResume()
-
-        sharedPreferences = this.getSharedPreferences("Dark Theme", MODE_PRIVATE)
-        val isDark = sharedPreferences.getBoolean("switch",false)
-        switchBinding.mySwitch.isChecked = isDark
-
     }
 }

@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">Calculator</string>
+    <string name="settings">Settings</string>
+    <string name="change_theme">Change Theme</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="navigate_up">Back</string>
+    <string name="error">Error</string>
+    <string name="btn_clear" translatable="false">AC</string>
+    <string name="btn_delete" translatable="false">DEL</string>
+    <string name="btn_divide" translatable="false">/</string>
+    <string name="btn_multiply" translatable="false">*</string>
+    <string name="btn_minus" translatable="false">-</string>
+    <string name="btn_plus" translatable="false">+</string>
+    <string name="btn_equals" translatable="false">=</string>
+    <string name="btn_dot" translatable="false">.</string>
+    <string name="cd_clear">Clear all</string>
+    <string name="cd_delete">Delete last digit</string>
+    <string name="cd_divide">Divide</string>
+    <string name="cd_multiply">Multiply</string>
+    <string name="cd_minus">Minus</string>
+    <string name="cd_plus">Plus</string>
+    <string name="cd_equals">Equals</string>
+    <string name="cd_dot">Decimal point</string>
 </resources>

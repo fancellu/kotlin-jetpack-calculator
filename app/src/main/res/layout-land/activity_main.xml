@@ -11,7 +11,7 @@
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
         android:background="@color/bar_colour"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,7 +21,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Calculator"
+            app:title="@string/app_name"
             app:titleTextColor="@color/white"
             app:menu="@menu/settings_menu"/>
 
@@ -33,10 +33,10 @@
         android:id="@+id/textViewHistory"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:autoSizeMaxTextSize="30sp"
-        android:autoSizeMinTextSize="8sp"
-        android:autoSizeStepGranularity="2sp"
-        android:autoSizeTextType="uniform"
+        app:autoSizeMaxTextSize="30sp"
+        app:autoSizeMinTextSize="8sp"
+        app:autoSizeStepGranularity="2sp"
+        app:autoSizeTextType="uniform"
         android:background="@color/background_colour"
         android:gravity="center|end"
         android:textColor="@color/text_colour"
@@ -50,10 +50,10 @@
         android:id="@+id/textViewResult"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:autoSizeMaxTextSize="50sp"
-        android:autoSizeMinTextSize="12sp"
-        android:autoSizeStepGranularity="2sp"
-        android:autoSizeTextType="uniform"
+        app:autoSizeMaxTextSize="50sp"
+        app:autoSizeMinTextSize="12sp"
+        app:autoSizeStepGranularity="2sp"
+        app:autoSizeTextType="uniform"
         android:background="@color/background_colour"
         android:gravity="center|end"
         android:textColor="@color/text_colour"
@@ -80,7 +80,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="AC"
+            android:text="@string/btn_clear" android:contentDescription="@string/cd_clear"
             android:textColor="@color/orange_colour"
             android:textSize="25sp" />
 
@@ -92,7 +92,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="DEL"
+            android:text="@string/btn_delete" android:contentDescription="@string/cd_delete"
             android:textColor="@color/orange_colour"
             android:textSize="25sp" />
 
@@ -104,7 +104,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="/"
+            android:text="@string/btn_divide" android:contentDescription="@string/cd_divide"
             android:textColor="@color/orange_colour"
             android:textSize="25sp" />
 
@@ -116,7 +116,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="*"
+            android:text="@string/btn_multiply" android:contentDescription="@string/cd_multiply"
             android:textColor="@color/orange_colour"
             android:textSize="25sp" />
         <!-- 2nd row -->
@@ -164,7 +164,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="-"
+            android:text="@string/btn_minus" android:contentDescription="@string/cd_minus"
             android:textColor="@color/orange_colour"
             android:textSize="25sp" />
 
@@ -213,7 +213,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="+"
+            android:text="@string/btn_plus" android:contentDescription="@string/cd_plus"
             android:textColor="@color/orange_colour"
             android:textSize="25sp" />
 
@@ -264,7 +264,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/orange_colour"
-            android:text="="
+            android:text="@string/btn_equals" android:contentDescription="@string/cd_equals"
             android:textColor="@color/white"
             android:textSize="25sp" />
         <!-- 5th row -->
@@ -277,7 +277,7 @@
             android:layout_columnWeight="1"
             android:height="50dp"
             android:background="@color/background_colour"
-            android:text="."
+            android:text="@string/btn_dot" android:contentDescription="@string/cd_dot"
             android:textColor="@color/text_colour"
             android:textSize="25sp" />
 
